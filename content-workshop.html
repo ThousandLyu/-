@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>内容创作坊 - 锡韵新生</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #2C3E50;
+            --primary-light: #F8F9FA;
+            --accent-red: #C0392B;
+            --accent-green: #27AE60;
+            --text-gray: #34495E;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .hero-title {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--accent-red) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .section-title {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 500;
+            color: var(--primary-dark);
+        }
+        
+        .navbar {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .tool-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .audio-player {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .video-player {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .design-tool {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .waveform {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 60px;
+            gap: 2px;
+        }
+        
+        .wave-bar {
+            width: 3px;
+            background: linear-gradient(to top, #4facfe, #00f2fe);
+            border-radius: 2px;
+            animation: wave 1.5s ease-in-out infinite;
+        }
+        
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+        
+        @keyframes wave {
+            0%, 100% { height: 20px; }
+            50% { height: 60px; }
+        }
+        
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            background: linear-gradient(135deg, var(--accent-red) 0%, #E74C3C 100%);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar fixed top-0 w-full z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-gradient-to-r from-red-600 to-red-500 rounded-full flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">锡</span>
+                </div>
+                <span class="text-xl font-bold text-gray-800">锡韵新生</span>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-red-600 font-medium transition-colors">首页</a>
+                <a href="content-workshop.html" class="text-red-600 font-medium">内容创作坊</a>
+                <a href="social-circle.html" class="text-gray-700 hover:text-red-600 font-medium transition-colors">青年社交圈</a>
+                <a href="practice-station.html" class="text-gray-700 hover:text-red-600 font-medium transition-colors">实践落地站</a>
+            </div>
+            <button class="bg-gradient-to-r from-red-600 to-red-500 text-white px-6 py-2 rounded-full font-medium hover:shadow-lg transition-all">
+                立即加入
+            </button>
+        </div>
+    </nav>
+
+    <!-- 页面标题区域 -->
+    <section class="pt-24 pb-12 bg-gradient-to-br from-purple-50 to-pink-50">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <h1 class="hero-title text-5xl md:text-6xl mb-6">内容创作坊</h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                降低门槛，让青年"会玩锡剧"。提供轻量化创作工具与素材库，鼓励青年用自己的语言诠释锡剧，打造"人人都是锡剧传播者"的创作氛围。
+            </p>
+        </div>
+    </section>
+
+    <!-- 创作工具区域 -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12 scroll-reveal">
+                <h2 class="section-title text-3xl md:text-4xl mb-4">创意创作工具包</h2>
+                <p class="text-lg text-gray-600">内置轻量化编辑工具，降低创作门槛</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                <!-- 锡剧变声功能 -->
+                <div class="tool-card rounded-2xl p-8 scroll-reveal">
+                    <div class="audio-player w-16 h-16 rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">锡剧变声功能</h3>
+                    <p class="text-gray-600 mb-6">提供"彬彬腔""梅派"等经典唱腔的语音滤镜，用户录制日常对话即可转化为锡剧念白风格。</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <button class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-colors">
+                                录制音频
+                            </button>
+                            <select class="border border-gray-300 rounded-lg px-3 py-2">
+                                <option>彬彬腔</option>
+                                <option>梅派</option>
+                                <option>姚派</option>
+                            </select>
+                        </div>
+                        
+                        <div class="waveform">
+                            <div class="wave-bar" style="height: 30px;"></div>
+                            <div class="wave-bar" style="height: 45px;"></div>
+                            <div class="wave-bar" style="height: 25px;"></div>
+                            <div class="wave-bar" style="height: 55px;"></div>
+                            <div class="wave-bar" style="height: 35px;"></div>
+                        </div>
+                        
+                        <button class="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white py-3 rounded-lg hover:shadow-lg transition-all">
+                            生成锡剧风格音频
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 一键加戏模板 -->
+                <div class="tool-card rounded-2xl p-8 scroll-reveal">
+                    <div class="video-player w-16 h-16 rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293H15M9 10v4a1 1 0 001 1h4a1 1 0 001-1v-4a1 1 0 00-1-1h-4a1 1 0 00-1 1z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">一键加戏模板</h3>
+                    <p class="text-gray-600 mb-6">预设"生活场景+锡剧元素"的短视频模板，用户上传日常视频即可自动匹配锡剧BGM与动作特效。</p>
+                    
+                    <div class="space-y-4">
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                            <svg class="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            <p class="text-gray-500">点击上传视频或拖拽文件到此处</p>
+                        </div>
+                        
+                        <select class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                            <option>做饭时加"摘桑"动作</option>
+                            <option>出门时加"整冠"身段</option>
+                            <option>问候时加"彬彬腔"念白</option>
+                        </select>
+                        
+                        <button class="w-full bg-gradient-to-r from-pink-500 to-red-500 text-white py-3 rounded-lg hover:shadow-lg transition-all">
+                            一键生成锡剧风格视频
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 文创设计模板 -->
+                <div class="tool-card rounded-2xl p-8 scroll-reveal">
+                    <div class="design-tool w-16 h-16 rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v12a4 4 0 004 4h4a2 2 0 002-2V5z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">文创设计模板</h3>
+                    <p class="text-gray-600 mb-6">提供服饰元素（盘扣、云纹）的矢量图模板，支持用户在线编辑，应用于T恤、帆布包等文创产品设计。</p>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-gray-100 rounded-lg p-4 text-center">
+                                <div class="w-12 h-12 bg-blue-200 rounded-full mx-auto mb-2"></div>
+                                <p class="text-sm">盘扣图案</p>
+                            </div>
+                            <div class="bg-gray-100 rounded-lg p-4 text-center">
+                                <div class="w-12 h-12 bg-green-200 rounded-full mx-auto mb-2"></div>
+                                <p class="text-sm">云纹元素</p>
+                            </div>
+                        </div>
+                        
+                        <select class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                            <option>T恤设计</option>
+                            <option>帆布包设计</option>
+                            <option>手机壳设计</option>
+                            <option>书签设计</option>
+                        </select>
+                        
+                        <button class="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white py-3 rounded-lg hover:shadow-lg transition-all">
+                            开始设计
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 素材库区域 -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12 scroll-reveal">
+                <h2 class="section-title text-3xl md:text-4xl mb-4">锡剧素材空间站</h2>
+                <p class="text-lg text-gray-600">整合锡剧核心资源，按"音乐、舞蹈、故事、服饰"四大维度分类</p>
+            </div>
+            
+            <!-- 标签页导航 -->
+            <div class="flex flex-wrap justify-center mb-8 scroll-reveal">
+                <button class="tab-button active px-6 py-3 rounded-full mx-2 mb-2 font-medium" data-tab="music">
+                    音乐库
+                </button>
+                <button class="tab-button px-6 py-3 rounded-full mx-2 mb-2 font-medium bg-gray-100 hover:bg-gray-200" data-tab="dance">
+                    动作库
+                </button>
+                <button class="tab-button px-6 py-3 rounded-full mx-2 mb-2 font-medium bg-gray-100 hover:bg-gray-200" data-tab="story">
+                    故事库
+                </button>
+                <button class="tab-button px-6 py-3 rounded-full mx-2 mb-2 font-medium bg-gray-100 hover:bg-gray-200" data-tab="costume">
+                    服饰库
+                </button>
+            </div>
+            
+            <!-- 音乐库内容 -->
+            <div id="music-content" class="tab-content active">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-gradient-to-br from-purple-100 to-pink-100 rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold">《珍珠塔·赠塔》</h3>
+                            <span class="text-sm text-gray-500">15秒</span>
+                        </div>
+                        <p class="text-gray-600 mb-4">经典唱段"我将那珍珠塔一座里面放"</p>
+                        <div class="flex items-center justify-between">
+                            <button class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-colors">
+                                ▶ 播放
+                            </button>
+                            <button class="text-purple-500 hover:text-purple-700">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-blue-100 to-cyan-100 rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold">《拔兰花》</h3>
+                            <span class="text-sm text-gray-500">12秒</span>
+                        </div>
+                        <p class="text-gray-600 mb-4">经典唱段"我告状去到巡抚衙"</p>
+                        <div class="flex items-center justify-between">
+                            <button class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                                ▶ 播放
+                            </button>
+                            <button class="text-blue-500 hover:text-blue-700">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-green-100 to-emerald-100 rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold">《双推磨》</h3>
+                            <span class="text-sm text-gray-500">10秒</span>
+                        </div>
+                        <p class="text-gray-600 mb-4">经典唱段"推磨"劳动场景音乐</p>
+                        <div class="flex items-center justify-between">
+                            <button class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors">
+                                ▶ 播放
+                            </button>
+                            <button class="text-green-500 hover:text-green-700">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 动作库内容 -->
+            <div id="dance-content" class="tab-content">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <img src="resources/water-sleeves-motion.jpg" alt="水袖动作教学" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold mb-2">水袖轻扬</h3>
+                            <p class="text-gray-600 mb-4">基础身段教学，标注"发力点""生活场景适配技巧"</p>
+                            <div class="flex items-center justify-between">
+                                <button class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                                    观看教学
+                                </button>
+                                <div class="flex space-x-2">
+                                    <button class="text-gray-500 hover:text-blue-500">0.5x</button>
+                                    <button class="text-gray-500 hover:text-blue-500">1x</button>
+                                    <button class="text-gray-500 hover:text-blue-500">1.5x</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <img src="resources/traditional-costume-detail.jpg" alt="整冠动作教学" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold mb-2">整冠</h3>
+                            <p class="text-gray-600 mb-4">小生经典动作，支持镜面翻转学习</p>
+                            <div class="flex items-center justify-between">
+                                <button class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                                    观看教学
+                                </button>
+                                <div class="flex space-x-2">
+                                    <button class="text-gray-500 hover:text-blue-500">镜像</button>
+                                    <button class="text-gray-500 hover:text-blue-500">正常</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <img src="resources/youth-culture-engagement.jpg" alt="推磨动作教学" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold mb-2">推磨</h3>
+                            <p class="text-gray-600 mb-4">劳动场景经典身段，生活化应用</p>
+                            <div class="flex items-center justify-between">
+                                <button class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                                    观看教学
+                                </button>
+                                <div class="flex space-x-2">
+                                    <button class="text-gray-500 hover:text-blue-500">0.5x</button>
+                                    <button class="text-gray-500 hover:text-blue-500">1x</button>
+                                    <button class="text-gray-500 hover:text-blue-500">1.5x</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 故事库内容 -->
+            <div id="story-content" class="tab-content">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-2xl p-8">
+                        <h3 class="text-xl font-bold mb-4">师徒传承</h3>
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-lg p-4">
+                                <h4 class="font-bold mb-2">方言版台词</h4>
+                                <p class="text-gray-600 text-sm mb-2">"倷好，师傅！今朝倷教吾啥个戏？"</p>
+                                <button class="text-blue-500 hover:text-blue-700 text-sm">复制文本</button>
+                            </div>
+                            <div class="bg-white rounded-lg p-4">
+                                <h4 class="font-bold mb-2">普通话版台词</h4>
+                                <p class="text-gray-600 text-sm mb-2">"您好，师傅！今天您教我什么戏？"</p>
+                                <button class="text-blue-500 hover:text-blue-700 text-sm">复制文本</button>
+                            </div>
+                        </div>
+                        <button class="w-full mt-4 bg-amber-500 text-white py-2 rounded-lg hover:bg-amber-600 transition-colors">
+                            开始改编
+                        </button>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8">
+                        <h3 class="text-xl font-bold mb-4">邻里温情</h3>
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-lg p-4">
+                                <h4 class="font-bold mb-2">方言版台词</h4>
+                                <p class="text-gray-600 text-sm mb-2">"罪过煞，倷太客气哉！"</p>
+                                <button class="text-blue-500 hover:text-blue-700 text-sm">复制文本</button>
+                            </div>
+                            <div class="bg-white rounded-lg p-4">
+                                <h4 class="font-bold mb-2">普通话版台词</h4>
+                                <p class="text-gray-600 text-sm mb-2">"太客气了，您真是太好了！"</p>
+                                <button class="text-blue-500 hover:text-blue-700 text-sm">复制文本</button>
+                            </div>
+                        </div>
+                        <button class="w-full mt-4 bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 transition-colors">
+                            开始改编
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 服饰库内容 -->
+            <div id="costume-content" class="tab-content">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <img src="resources/traditional-costume-detail.jpg" alt="蓝印花布" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold mb-2">蓝印花布</h3>
+                            <p class="text-gray-600 mb-4">传统江南服饰面料，清雅脱俗</p>
+                            <div class="flex items-center justify-between">
+                                <button class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                                    查看详情
+                                </button>
+                                <button class="text-blue-500 hover:text-blue-700">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <img src="resources/traditional-costume-detail.jpg" alt="盘扣工艺" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold mb-2">盘扣工艺</h3>
+                            <p class="text-gray-600 mb-4">传统服饰装饰，精巧细致</p>
+                            <div class="flex items-center justify-between">
+                                <button class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-colors">
+                                    查看详情
+                                </button>
+                                <button class="text-purple-500 hover:text-purple-700">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <img src="resources/traditional-costume-detail.jpg" alt="珍珠绣" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold mb-2">珍珠绣</h3>
+                            <p class="text-gray-600 mb-4">传统刺绣工艺，华丽精美</p>
+                            <div class="flex items-center justify-between">
+                                <button class="bg-pink-500 text-white px-4 py-2 rounded-lg hover:bg-pink-600 transition-colors">
+                                    查看详情
+                                </button>
+                                <button class="text-pink-500 hover:text-pink-700">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 作品展示区域 -->
+    <section class="py-16 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12 scroll-reveal">
+                <h2 class="section-title text-3xl md:text-4xl mb-4">新生创作榜</h2>
+                <p class="text-lg text-gray-600">按"互动量+创意度"综合排序，优质内容可获得平台流量扶持</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden scroll-reveal">
+                    <img src="resources/traditional-costume-detail.jpg" alt="获奖作品1" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-sm font-bold">#1</span>
+                            <span class="text-gray-500 text-sm">本周最佳</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">现代锡剧MV《江南韵》</h3>
+                        <p class="text-gray-600 mb-4">将传统锡剧与现代流行音乐完美融合</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">by @音乐制作人阿明</span>
+                            <div class="flex items-center space-x-4">
+                                <span class="flex items-center text-red-500">
+                                    <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    5.2k
+                                </span>
+                                <span class="flex items-center text-blue-500">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                    </svg>
+                                    324
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden scroll-reveal">
+                    <img src="resources/water-sleeves-motion.jpg" alt="获奖作品2" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-sm font-bold">#2</span>
+                            <span class="text-gray-500 text-sm">创意之星</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">水袖舞挑战视频</h3>
+                        <p class="text-gray-600 mb-4">15秒学会基础水袖动作，全网挑战</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">by @舞蹈老师小雨</span>
+                            <div class="flex items-center space-x-4">
+                                <span class="flex items-center text-red-500">
+                                    <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    3.8k
+                                </span>
+                                <span class="flex items-center text-blue-500">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                    </svg>
+                                    189
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden scroll-reveal">
+                    <img src="resources/youth-culture-engagement.jpg" alt="获奖作品3" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-sm font-bold">#3</span>
+                            <span class="text-gray-500 text-sm">人气之选</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">锡剧表情包制作</h3>
+                        <p class="text-gray-600 mb-4">将经典锡剧表情制作成趣味表情包</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">by @设计师小李</span>
+                            <div class="flex items-center space-x-4">
+                                <span class="flex items-center text-red-500">
+                                    <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    2.9k
+                                </span>
+                                <span class="flex items-center text-blue-500">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                    </svg>
+                                    156
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部区域 -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="flex items-center justify-center space-x-2 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-r from-red-600 to-red-500 rounded-full flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">锡</span>
+                </div>
+                <span class="text-xl font-bold">锡韵新生</span>
+            </div>
+            <p class="text-gray-400 mb-4">
+                青年聚力助推非遗活态传播新范式
+            </p>
+            <p class="text-gray-500 text-sm">
+                © 2025 锡韵新生平台. 致力于锡剧文化传承与创新发展.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // 标签页切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.dataset.tab;
+                    
+                    // 移除所有active类
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                        btn.classList.add('bg-gray-100', 'hover:bg-gray-200');
+                    });
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // 添加active类到当前标签
+                    this.classList.add('active');
+                    this.classList.remove('bg-gray-100', 'hover:bg-gray-200');
+                    document.getElementById(tabId + '-content').classList.add('active');
+                });
+            });
+            
+            // 滚动动画
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.scroll-reveal').forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>

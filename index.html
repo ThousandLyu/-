@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>锡韵新生 - 青年聚力助推非遗活态传播新范式</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #2C3E50;
+            --primary-light: #F8F9FA;
+            --accent-red: #C0392B;
+            --accent-green: #27AE60;
+            --text-gray: #34495E;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .hero-title {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--accent-red) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .section-title {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 500;
+            color: var(--primary-dark);
+        }
+        
+        .feature-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats-number {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 700;
+            color: var(--accent-red);
+        }
+        
+        .cta-button {
+            background: linear-gradient(135deg, var(--accent-red) 0%, #E74C3C 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(192, 57, 43, 0.3);
+        }
+        
+        .navbar {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--accent-red) 50%, var(--accent-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .image-hover-effect {
+            transition: all 0.3s ease;
+        }
+        
+        .image-hover-effect:hover {
+            transform: scale(1.1);
+            filter: brightness(1.1);
+        }
+        
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar fixed top-0 w-full z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-gradient-to-r from-red-600 to-red-500 rounded-full flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">锡</span>
+                </div>
+                <span class="text-xl font-bold text-gray-800">锡韵新生</span>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-red-600 font-medium transition-colors">首页</a>
+                <a href="content-workshop.html" class="text-gray-700 hover:text-red-600 font-medium transition-colors">内容创作坊</a>
+                <a href="social-circle.html" class="text-gray-700 hover:text-red-600 font-medium transition-colors">青年社交圈</a>
+                <a href="practice-station.html" class="text-gray-700 hover:text-red-600 font-medium transition-colors">实践落地站</a>
+            </div>
+            <button class="cta-button text-white px-6 py-2 rounded-full font-medium">
+                立即加入
+            </button>
+        </div>
+    </nav>
+
+    <!-- 英雄区域 -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div id="hero-canvas" class="hero-bg"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 text-center relative z-10">
+            <div class="floating-element">
+                <h1 class="hero-title text-6xl md:text-8xl mb-6 opacity-0" id="main-title">
+                    锡韵新生
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-700 mb-8 opacity-0" id="subtitle">
+                    青年聚力·让锡剧活在当下
+                </p>
+                <p class="text-lg text-gray-600 mb-12 max-w-3xl mx-auto opacity-0" id="description">
+                    打造集"内容创作、社交互动、传承实践"于一体的线上社群，通过青年群体的创意表达与社交裂变，构建锡剧活态传播新范式
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center opacity-0" id="cta-buttons">
+                    <button class="cta-button text-white px-8 py-4 rounded-full text-lg font-medium">
+                        开始创作之旅
+                    </button>
+                    <button class="border-2 border-red-600 text-red-600 px-8 py-4 rounded-full text-lg font-medium hover:bg-red-600 hover:text-white transition-all">
+                        了解更多
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 滚动指示器 -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <div class="w-6 h-10 border-2 border-gray-400 rounded-full flex justify-center">
+                <div class="w-1 h-3 bg-gray-400 rounded-full mt-2 animate-pulse"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 平台数据展示 -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+                <div class="scroll-reveal">
+                    <div class="stats-number text-4xl md:text-5xl mb-2" data-count="15000">0</div>
+                    <p class="text-gray-600 text-lg">活跃用户</p>
+                </div>
+                <div class="scroll-reveal">
+                    <div class="stats-number text-4xl md:text-5xl mb-2" data-count="2800">0</div>
+                    <p class="text-gray-600 text-lg">创作作品</p>
+                </div>
+                <div class="scroll-reveal">
+                    <div class="stats-number text-4xl md:text-5xl mb-2" data-count="156">0</div>
+                    <p class="text-gray-600 text-lg">线下活动</p>
+                </div>
+                <div class="scroll-reveal">
+                    <div class="stats-number text-4xl md:text-5xl mb-2" data-count="89">0</div>
+                    <p class="text-gray-600 text-lg">合作机构</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 三大核心板块 -->
+    <section class="py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="section-title text-4xl md:text-5xl mb-6">三大核心板块</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    以"青年习惯"为导向，弱化专业门槛，强化互动性与创意性，覆盖线上线下全场景
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 内容创作坊 -->
+                <div class="feature-card rounded-2xl p-8 scroll-reveal">
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="section-title text-2xl mb-4">内容创作坊</h3>
+                    <p class="text-gray-600 mb-6">
+                        降低门槛，让青年"会玩锡剧"。提供轻量化创作工具与素材库，鼓励青年用自己的语言诠释锡剧。
+                    </p>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li>• 锡剧素材空间站</li>
+                        <li>• 创意创作工具包</li>
+                        <li>• 内容展示通道</li>
+                    </ul>
+                    <button class="mt-6 w-full bg-purple-500 text-white py-3 rounded-lg hover:bg-purple-600 transition-colors">
+                        开始创作
+                    </button>
+                </div>
+                
+                <!-- 青年社交圈 -->
+                <div class="feature-card rounded-2xl p-8 scroll-reveal">
+                    <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="section-title text-2xl mb-4">青年社交圈</h3>
+                    <p class="text-gray-600 mb-6">
+                        强化链接，让青年"爱玩锡剧"。以兴趣为核心构建社交关系，让锡剧成为青年社交的"共同话题"。
+                    </p>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li>• 圈层化社交模块</li>
+                        <li>• 强互动玩法设计</li>
+                        <li>• 情感共鸣载体</li>
+                    </ul>
+                    <button class="mt-6 w-full bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600 transition-colors">
+                        加入社群
+                    </button>
+                </div>
+                
+                <!-- 实践落地站 -->
+                <div class="feature-card rounded-2xl p-8 scroll-reveal">
+                    <div class="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                        </svg>
+                    </div>
+                    <h3 class="section-title text-2xl mb-4">实践落地站</h3>
+                    <p class="text-gray-600 mb-6">
+                        闭环转化，让青年"传锡剧"。链接线上创作与线下实践，实现"从内容传播到实践传承"的转化。
+                    </p>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li>• 线下活动对接中心</li>
+                        <li>• 资源赋能通道</li>
+                        <li>• 数据化传承档案</li>
+                    </ul>
+                    <button class="mt-6 w-full bg-green-500 text-white py-3 rounded-lg hover:bg-green-600 transition-colors">
+                        参与实践
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 成功案例轮播 -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="section-title text-4xl md:text-5xl mb-6">优秀作品展示</h2>
+                <p class="text-xl text-gray-600">
+                    青年创作者的精彩作品，展现锡剧艺术的现代魅力
+                </p>
+            </div>
+            
+            <div class="splide" id="works-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                                <img src="resources/traditional-costume-detail.jpg" alt="传统服饰创新设计" class="w-full h-64 object-cover image-hover-effect">
+                                <div class="p-6">
+                                    <h3 class="text-xl font-bold mb-2">传统服饰创新设计</h3>
+                                    <p class="text-gray-600 mb-4">将蓝印花布元素融入现代时装设计</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-gray-500">by @设计师小李</span>
+                                        <div class="flex items-center space-x-4">
+                                            <span class="flex items-center text-red-500">
+                                                <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                                                </svg>
+                                                1.2k
+                                            </span>
+                                            <span class="flex items-center text-blue-500">
+                                                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                                </svg>
+                                                89
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                                <img src="resources/water-sleeves-motion.jpg" alt="水袖舞教学视频" class="w-full h-64 object-cover image-hover-effect">
+                                <div class="p-6">
+                                    <h3 class="text-xl font-bold mb-2">水袖舞教学视频</h3>
+                                    <p class="text-gray-600 mb-4">零基础学习传统身段动作</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-gray-500">by @戏曲学院小王</span>
+                                        <div class="flex items-center space-x-4">
+                                            <span class="flex items-center text-red-500">
+                                                <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                                                </svg>
+                                                2.3k
+                                            </span>
+                                            <span class="flex items-center text-blue-500">
+                                                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                                </svg>
+                                                156
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                                <img src="resources/youth-culture-engagement.jpg" alt="青年文化传承活动" class="w-full h-64 object-cover image-hover-effect">
+                                <div class="p-6">
+                                    <h3 class="text-xl font-bold mb-2">青年文化传承活动</h3>
+                                    <p class="text-gray-600 mb-4">大学生锡剧社团精彩演出</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-gray-500">by @大学生艺术团</span>
+                                        <div class="flex items-center space-x-4">
+                                            <span class="flex items-center text-red-500">
+                                                <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                                                </svg>
+                                                3.1k
+                                            </span>
+                                            <span class="flex items-center text-blue-500">
+                                                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                                </svg>
+                                                203
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部区域 -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="flex items-center justify-center space-x-2 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-r from-red-600 to-red-500 rounded-full flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">锡</span>
+                </div>
+                <span class="text-xl font-bold">锡韵新生</span>
+            </div>
+            <p class="text-gray-400 mb-4">
+                青年聚力助推非遗活态传播新范式
+            </p>
+            <p class="text-gray-500 text-sm">
+                © 2025 锡韵新生平台. 致力于锡剧文化传承与创新发展.
+            </p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
